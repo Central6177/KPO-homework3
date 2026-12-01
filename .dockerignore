@@ -1,0 +1,10 @@
+**/bin/
+**/obj/
+**/.git/
+**/.vs/
+**/.idea/
+**/.DS_Store
+**/data/
+**/TestResults/
+docs/
+README.md

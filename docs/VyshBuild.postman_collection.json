@@ -1,0 +1,129 @@
+{
+  "info": {
+    "_postman_id": "a7f23410-1b4e-4b3b-9a1e-8c7e9021f501",
+    "name": "ВышBuild API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "assignmentId", "value": "HW-3" },
+    { "key": "submissionId", "value": "" },
+    { "key": "fileId", "value": "" },
+    { "key": "reportId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Healthcheck",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "2. Сдать валидный .NET архив (Green)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const data = pm.response.json();",
+              "if (data.submission) {",
+              "  pm.collectionVariables.set('submissionId', data.submission.submissionId);",
+              "  pm.collectionVariables.set('fileId', data.submission.fileId);",
+              "}",
+              "if (data.report) pm.collectionVariables.set('reportId', data.report.reportId);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/submissions",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            { "key": "assignmentId", "value": "{{assignmentId}}", "type": "text" },
+            { "key": "studentName", "value": "Кузнецов Артём", "type": "text" },
+            { "key": "studentGroup", "value": "БПИ241", "type": "text" },
+            { "key": "file", "type": "file", "src": "" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "3. Сдать архив из одного README (Red)",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/submissions",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            { "key": "assignmentId", "value": "{{assignmentId}}", "type": "text" },
+            { "key": "studentName", "value": "Волков Денис", "type": "text" },
+            { "key": "studentGroup", "value": "БПИ242", "type": "text" },
+            { "key": "file", "type": "file", "src": "" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "4. Повторная сдача с предупреждениями (Warning)",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/submissions",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            { "key": "assignmentId", "value": "{{assignmentId}}", "type": "text" },
+            { "key": "studentName", "value": "Волков Денис", "type": "text" },
+            { "key": "studentGroup", "value": "БПИ242", "type": "text" },
+            { "key": "file", "type": "file", "src": "" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "5. Отчёт проверки (JSON)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/reports/{{reportId}}"
+      }
+    },
+    {
+      "name": "6. Карточка билда (HTML)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/reports/{{reportId}}/card"
+      }
+    },
+    {
+      "name": "7. Скачать артефакт сдачи",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/files/{{fileId}}"
+      }
+    },
+    {
+      "name": "8. Сводка преподавателя по заданию (JSON)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/assignments/{{assignmentId}}/reports?mode=best"
+      }
+    },
+    {
+      "name": "9. Дашборд преподавателя (HTML)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/assignments/{{assignmentId}}/dashboard?mode=latest"
+      }
+    },
+    {
+      "name": "10. Повторный запуск анализа после падения FileAnalysis",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/submissions/{{submissionId}}/analyze"
+      }
+    }
+  ]
+}
